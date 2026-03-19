@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUITTR — Reclaim Your Mind. Reclaim Your Life.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg:       #0a0a0f;
+  --bg2:      #0d0d15;
+  --bg3:      #0f0f1a;
+  --p1:       #6c2bd9;
+  --p2:       #9b5de5;
+  --p3:       #c084fc;
+  --p4:       #e0aaff;
+  --glow:     rgba(108,43,217,0.6);
+  --glow2:    rgba(155,93,229,0.4);
+  --white:    #f5f3ff;
+  --muted:    #8b87a8;
+  --danger:   #ff4d6d;
+  --success:  #4cc9f0;
+  --border:   rgba(108,43,217,0.2);
+  --glass:    rgba(255,255,255,0.03);
+  --glass2:   rgba(108,43,217,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ─── CURSOR ─── */
+#cur { width:12px;height:12px;background:var(--p3);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .3s;mix-blend-mode:screen; }
+#cur2 { width:40px;height:40px;border:1px solid rgba(192,132,252,.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease; }
+body { cursor: none; }
+
+/* ─── NOISE ─── */
+body::after {
+  content:'';position:fixed;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;opacity:.5;
+}
+
+/* ─── NAV ─── */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:20px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(10,10,15,.95),transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(108,43,217,.1);
+}
+.nav-logo {
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;
+  letter-spacing:.18em;color:var(--white);text-decoration:none;
+  background:linear-gradient(135deg,var(--white),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav-links { display:flex;gap:36px;list-style:none; }
+.nav-links a { color:var(--muted);text-decoration:none;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;transition:color .3s; }
+.nav-links a:hover { color:var(--white); }
+.nav-cta {
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  border:none;color:#fff;padding:10px 26px;border-radius:100px;
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;cursor:none;
+  box-shadow:0 0 24px rgba(108,43,217,.5);
+  transition:box-shadow .3s,transform .2s;
+}
+.nav-cta:hover { box-shadow:0 0 48px rgba(155,93,229,.7);transform:translateY(-1px); }
+
+/* ─── CANVAS ─── */
+#starfield { position:fixed;inset:0;pointer-events:none;z-index:0; }
+
+/* ─── SHARED ─── */
+.section-wrap { position:relative;z-index:2;padding:140px 60px; }
+.container { max-width:1160px;margin:0 auto; }
+.tag {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(108,43,217,.15);border:1px solid rgba(108,43,217,.35);
+  border-radius:100px;padding:6px 18px;
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--p3);
+  margin-bottom:24px;
+}
+.tag-dot { width:6px;height:6px;border-radius:50%;background:var(--p3);box-shadow:0 0 8px var(--p3);animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+
+h1,h2,h3 { font-family:'Syne',sans-serif;font-weight:800; }
+.gradient-text {
+  background:linear-gradient(135deg,var(--white) 0%,var(--p4) 50%,var(--p2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.purple-text { color:var(--p3); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;padding:120px 60px 80px;
+}
+.hero-glow {
+  position:absolute;top:-20%;left:50%;transform:translateX(-50%);
+  width:900px;height:700px;
+  background:radial-gradient(ellipse,rgba(108,43,217,.22) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-glow2 {
+  position:absolute;bottom:-10%;right:-10%;
+  width:600px;height:600px;
+  background:radial-gradient(ellipse,rgba(155,93,229,.1) 0%,transparent 70%);
+}
+.hero-inner {
+  position:relative;z-index:2;display:grid;
+  grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  max-width:1160px;margin:0 auto;width:100%;
+}
+.hero-eyebrow {
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(108,43,217,.12);border:1px solid rgba(108,43,217,.3);
+  border-radius:100px;padding:7px 20px;margin-bottom:32px;
+  font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--p3);
+  animation:fadeUp .8s ease both;
+}
+.hero-eyebrow::before { content:'';width:6px;height:6px;border-radius:50%;background:var(--p3);box-shadow:0 0 10px var(--p3);animation:blink 2s infinite; }
+.hero-title {
+  font-size:clamp(3.2rem,6vw,5.5rem);
+  line-height:1.02;letter-spacing:-.02em;
+  margin-bottom:24px;
+  animation:fadeUp .8s .1s ease both;
+}
+.hero-body {
+  font-size:1.1rem;color:var(--muted);max-width:480px;
+  margin-bottom:44px;line-height:1.7;
+  animation:fadeUp .8s .2s ease both;
+}
+.hero-ctas {
+  display:flex;gap:16px;flex-wrap:wrap;
+  animation:fadeUp .8s .3s ease both;
+}
+.btn-glow {
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;border:none;padding:17px 40px;border-radius:100px;
+  font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;cursor:none;
+  text-decoration:none;
+  box-shadow:0 0 50px rgba(108,43,217,.5),0 4px 24px rgba(0,0,0,.4);
+  transition:transform .2s,box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.btn-glow::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  border-radius:100px;
+}
+.btn-glow:hover { transform:translateY(-3px);box-shadow:0 0 80px rgba(155,93,229,.7),0 8px 32px rgba(0,0,0,.4); }
+.btn-ghost2 {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--muted);padding:17px 36px;border-radius:100px;
+  font-family:'Outfit',sans-serif;font-size:.9rem;letter-spacing:.06em;
+  text-transform:uppercase;cursor:none;text-decoration:none;
+  transition:color .3s,border-color .3s,background .3s;
+}
+.btn-ghost2:hover { color:var(--white);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06); }
+.hero-trust {
+  display:flex;align-items:center;gap:20px;margin-top:44px;
+  animation:fadeUp .8s .4s ease both;
+}
+.hero-avatars { display:flex; }
+.hero-avatars .av {
+  width:36px;height:36px;border-radius:50%;
+  border:2px solid var(--bg);margin-left:-10px;
+  font-size:.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+.hero-avatars .av:first-child { margin-left:0; }
+.av1{background:linear-gradient(135deg,#6c2bd9,#c084fc)}
+.av2{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.av3{background:linear-gradient(135deg,#db2777,#9333ea)}
+.av4{background:linear-gradient(135deg,#0891b2,#6d28d9)}
+.hero-trust-text { font-size:.82rem;color:var(--muted); }
+.hero-trust-text strong { color:var(--white); }
+.stars { color:#fbbf24;font-size:.8rem;letter-spacing:2px; }
+
+/* ─── APP MOCKUP ─── */
+.mockup-wrap {
+  position:relative;display:flex;justify-content:center;align-items:center;
+  animation:fadeUp .8s .3s ease both;
+}
+.mockup-orb {
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(108,43,217,.25) 0%,transparent 70%);
+  animation:breathe 6s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.08);opacity:1} }
+.mockup-ring {
+  position:absolute;width:420px;height:420px;border-radius:50%;
+  border:1px solid rgba(108,43,217,.2);
+  animation:rotate 20s linear infinite;
+}
+.mockup-ring2 {
+  position:absolute;width:340px;height:340px;border-radius:50%;
+  border:1px solid rgba(155,93,229,.15);
+  animation:rotate 15s linear infinite reverse;
+}
+@keyframes rotate { to{transform:rotate(360deg)} }
+.mockup-ring::before,.mockup-ring2::before {
+  content:'';position:absolute;width:10px;height:10px;border-radius:50%;
+  background:var(--p2);top:-5px;left:50%;
+  box-shadow:0 0 16px var(--p2),0 0 32px var(--p2);
+}
+.phone-device {
+  width:260px;position:relative;z-index:2;
+  background:linear-gradient(160deg,rgba(25,20,40,.95),rgba(12,10,20,.98));
+  border:1px solid rgba(108,43,217,.35);
+  border-radius:44px;padding:10px;
+  box-shadow:0 0 80px rgba(108,43,217,.3),0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:floatPhone 5s ease-in-out infinite;
+}
+@keyframes floatPhone { 0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(-2deg)} }
+.phone-inner {
+  background:var(--bg);border-radius:36px;overflow:hidden;padding:20px 16px;
+}
+.phone-notch { width:72px;height:7px;background:#000;border-radius:100px;margin:0 auto 20px; }
+.phone-header { text-align:center;margin-bottom:20px; }
+.phone-logo { font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.15em;color:var(--p3);margin-bottom:6px; }
+.phone-streak-num { font-family:'Syne',sans-serif;font-weight:800;font-size:3.6rem;line-height:1;color:var(--white); }
+.phone-streak-label { font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+.phone-prog { margin:16px 0; }
+.phone-prog-row { display:flex;justify-content:space-between;font-size:.62rem;color:var(--muted);margin-bottom:5px; }
+.phone-prog-bar { height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:10px; }
+.phone-prog-fill { height:100%;border-radius:2px;background:linear-gradient(to right,var(--p1),var(--p3));position:relative; }
+.phone-prog-fill::after { content:'';position:absolute;right:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--p3);box-shadow:0 0 8px var(--p3); }
+.phone-badge-row { display:flex;gap:8px;margin-top:12px; }
+.phone-chip {
+  flex:1;background:rgba(108,43,217,.12);border:1px solid rgba(108,43,217,.25);
+  border-radius:10px;padding:8px;text-align:center;
+}
+.phone-chip-val { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--white); }
+.phone-chip-lbl { font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted); }
+.phone-action {
+  margin-top:14px;background:linear-gradient(135deg,var(--p1),var(--p2));
+  border-radius:12px;padding:12px;text-align:center;
+  font-size:.72rem;font-weight:600;letter-spacing:.06em;color:#fff;
+  box-shadow:0 0 24px rgba(108,43,217,.4);
+}
+
+/* ─── SECTION DIVIDER ─── */
+.divider { height:1px;background:linear-gradient(to right,transparent,rgba(108,43,217,.4),transparent);margin:0 60px; }
+
+/* ─── PROBLEM SECTION ─── */
+.problem-section { background:linear-gradient(to bottom,var(--bg),var(--bg2)); }
+.problem-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px; }
+.problem-card {
+  background:var(--glass);border:1px solid rgba(255,60,80,.12);
+  border-radius:20px;padding:32px;
+  backdrop-filter:blur(20px);
+  position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s,box-shadow .3s;
+  opacity:0;transform:translateY(30px);
+}
+.problem-card.vis { animation:cardIn .6s ease forwards; }
+@keyframes cardIn { to{opacity:1;transform:translateY(0)} }
+.problem-card::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,rgba(255,60,80,.3),transparent);
+}
+.problem-card:hover { transform:translateY(-6px);border-color:rgba(255,60,80,.25);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px rgba(255,60,80,.08); }
+.prob-icon { font-size:1.8rem;margin-bottom:20px;filter:drop-shadow(0 0 12px rgba(255,60,80,.4)); }
+.prob-title { font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:10px;color:var(--white); }
+.prob-text { font-size:.85rem;color:var(--muted);line-height:1.65; }
+.prob-stat {
+  margin-top:16px;display:inline-block;
+  background:rgba(255,60,80,.1);border:1px solid rgba(255,60,80,.2);
+  border-radius:100px;padding:4px 14px;
+  font-size:.72rem;color:#ff6b81;letter-spacing:.06em;
+}
+
+/* ─── FEATURES ─── */
+.features-section { background:var(--bg2); }
+.features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:64px;border-radius:24px;overflow:hidden; }
+.feat-card {
+  background:var(--glass2);
+  border:1px solid var(--border);
+  padding:40px 32px;
+  position:relative;overflow:hidden;
+  transition:background .3s;
+  opacity:0;transform:translateY(20px);
+}
+.feat-card.vis { animation:cardIn .5s ease forwards; }
+.feat-card:hover { background:rgba(108,43,217,.13); }
+.feat-card::after {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(108,43,217,.08),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover::after { opacity:1; }
+.feat-card-top { position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(155,93,229,.4),transparent);opacity:0;transition:opacity .3s; }
+.feat-card:hover .feat-card-top { opacity:1; }
+.feat-icon-wrap {
+  width:52px;height:52px;border-radius:14px;margin-bottom:22px;
+  background:rgba(108,43,217,.15);border:1px solid rgba(108,43,217,.25);
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  box-shadow:0 0 20px rgba(108,43,217,.15);
+}
+.feat-title { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:10px; }
+.feat-desc { font-size:.84rem;color:var(--muted);line-height:1.65; }
+.feat-tag { margin-top:16px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--p3); }
+
+/* ─── SOCIAL PROOF ─── */
+.proof-section { background:linear-gradient(to bottom,var(--bg2),var(--bg3)); }
+.proof-header { text-align:center;margin-bottom:64px; }
+.proof-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:20px; }
+.tcard {
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:20px;padding:32px;position:relative;
+  backdrop-filter:blur(20px);
+  transition:transform .3s,border-color .3s,box-shadow .3s;
+  opacity:0;transform:translateY(24px);
+}
+.tcard.vis { animation:cardIn .6s ease forwards; }
+.tcard:hover { transform:translateY(-6px);border-color:rgba(155,93,229,.35);box-shadow:0 20px 60px rgba(0,0,0,.3),0 0 40px rgba(108,43,217,.1); }
+.quote-mark { font-size:3.5rem;line-height:.8;color:var(--p1);font-family:'Syne',sans-serif;margin-bottom:16px;opacity:.6;text-shadow:0 0 20px rgba(108,43,217,.5); }
+.tcard-stars { color:#fbbf24;font-size:.78rem;letter-spacing:3px;margin-bottom:16px; }
+.tcard-text { font-size:.9rem;line-height:1.7;color:rgba(245,243,255,.85);margin-bottom:24px;font-style:italic; }
+.tcard-author { display:flex;align-items:center;gap:12px; }
+.tcard-av {
+  width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.tcard-name { font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem; }
+.tcard-streak { font-size:.72rem;color:var(--p3);margin-top:2px; }
+.tcard-badge {
+  position:absolute;top:20px;right:20px;
+  background:rgba(108,43,217,.2);border:1px solid rgba(108,43,217,.3);
+  border-radius:100px;padding:3px 12px;font-size:.65rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--p3);
+}
+
+/* ─── HOW IT WORKS ─── */
+.how-section { background:var(--bg3); }
+.how-inner { display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center; }
+.how-steps { display:flex;flex-direction:column;gap:0; }
+.how-step {
+  display:flex;gap:24px;align-items:flex-start;
+  position:relative;padding-bottom:48px;
+  opacity:0;transform:translateX(-24px);
+}
+.how-step.vis { animation:slideRight .6s ease forwards; }
+@keyframes slideRight { to{opacity:1;transform:translateX(0)} }
+.how-step:last-child { padding-bottom:0; }
+.how-step-line {
+  position:absolute;left:19px;top:52px;bottom:0;width:1px;
+  background:linear-gradient(to bottom,var(--p1),transparent);
+}
+.how-step:last-child .how-step-line { display:none; }
+.how-num {
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.85rem;
+  box-shadow:0 0 24px rgba(108,43,217,.5);
+  position:relative;z-index:1;
+}
+.how-step-body h3 { font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px;color:var(--white); }
+.how-step-body p { font-size:.86rem;color:var(--muted);line-height:1.65; }
+.how-visual { position:relative;display:flex;justify-content:center;align-items:center; }
+.how-orb {
+  width:360px;height:360px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(108,43,217,.3),rgba(155,93,229,.15),rgba(192,132,252,.2),rgba(108,43,217,.3));
+  animation:rotate 12s linear infinite;
+  display:flex;align-items:center;justify-content:center;
+}
+.how-orb-inner {
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(108,43,217,.2),rgba(10,10,15,.9));
+  border:1px solid rgba(108,43,217,.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.how-orb-num { font-family:'Syne',sans-serif;font-weight:800;font-size:4rem;line-height:1;background:linear-gradient(135deg,var(--white),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+.how-orb-label { font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted); }
+
+/* ─── TRANSFORM ─── */
+.transform-section { padding:0 60px 140px;position:relative;z-index:2; }
+.transform-card {
+  border-radius:28px;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr;
+  border:1px solid rgba(108,43,217,.2);
+  box-shadow:0 40px 120px rgba(0,0,0,.5);
+}
+.transform-before {
+  background:linear-gradient(135deg,rgba(8,7,12,.98),rgba(15,10,20,.95));
+  padding:80px 60px;
+  border-right:1px solid rgba(108,43,217,.15);
+  position:relative;overflow:hidden;
+}
+.transform-before::before {
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px),
+             repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px);
+}
+.transform-after {
+  background:linear-gradient(135deg,rgba(10,5,25,.98),rgba(30,10,60,.95));
+  padding:80px 60px;
+  position:relative;overflow:hidden;
+}
+.transform-after::before {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(108,43,217,.12),transparent);
+}
+.transform-after::after {
+  content:'';position:absolute;top:-50%;right:-20%;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(155,93,229,.15),transparent);
+}
+.tf-label {
+  display:inline-block;padding:5px 16px;border-radius:100px;
+  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:32px;
+}
+.tf-label-b { background:rgba(255,50,80,.12);border:1px solid rgba(255,50,80,.25);color:#ff6b81; }
+.tf-label-a { background:rgba(108,43,217,.12);border:1px solid rgba(108,43,217,.3);color:var(--p3); }
+.tf-heading { font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:24px; }
+.tf-heading-b { color:rgba(245,243,255,.5); }
+.tf-heading-a { background:linear-gradient(135deg,var(--white),var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+.tf-list { list-style:none;display:flex;flex-direction:column;gap:14px; }
+.tf-list li { display:flex;align-items:flex-start;gap:12px;font-size:.88rem;line-height:1.5; }
+.tf-list li::before { flex-shrink:0;margin-top:2px;font-size:.8rem; }
+.tf-list-b li { color:rgba(245,243,255,.4); }
+.tf-list-b li::before { content:'✕';color:#ff4d6d; }
+.tf-list-a li { color:rgba(245,243,255,.9); }
+.tf-list-a li::before { content:'✓';color:var(--p3); }
+
+/* ─── STATS STRIP ─── */
+.stats-strip {
+  position:relative;z-index:2;
+  background:linear-gradient(135deg,rgba(108,43,217,.12),rgba(155,93,229,.06));
+  border-top:1px solid rgba(108,43,217,.2);
+  border-bottom:1px solid rgba(108,43,217,.2);
+  padding:60px;
+}
+.stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:48px;max-width:1160px;margin:0 auto; }
+.stat-item { text-align:center; }
+.stat-val { font-family:'Syne',sans-serif;font-weight:800;font-size:3rem;line-height:1;background:linear-gradient(135deg,var(--white),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px; }
+.stat-lbl { font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+
+/* ─── FINAL CTA ─── */
+.cta-section {
+  position:relative;z-index:2;padding:160px 60px;text-align:center;overflow:hidden;
+}
+.cta-bg {
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(108,43,217,.18),transparent);
+}
+.cta-rings {
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+}
+.cta-ring {
+  position:absolute;border-radius:50%;border:1px solid rgba(108,43,217,.1);
+  animation:expandRing 4s ease-out infinite;
+}
+.cta-ring:nth-child(1) { width:400px;height:400px;animation-delay:0s; }
+.cta-ring:nth-child(2) { width:600px;height:600px;animation-delay:1s; }
+.cta-ring:nth-child(3) { width:800px;height:800px;animation-delay:2s; }
+.cta-ring:nth-child(4) { width:1000px;height:1000px;animation-delay:3s; }
+@keyframes expandRing { 0%{opacity:.4;transform:scale(.95)}100%{opacity:0;transform:scale(1.05)} }
+.cta-inner { position:relative;z-index:2; }
+.cta-title { font-size:clamp(3rem,7vw,6.5rem);line-height:1.02;letter-spacing:-.02em;margin-bottom:24px; }
+.cta-sub { font-size:1.1rem;color:var(--muted);max-width:520px;margin:0 auto 48px;line-height:1.7; }
+.btn-pulse {
+  display:inline-flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,var(--p1),var(--p2));
+  color:#fff;border:none;padding:20px 56px;border-radius:100px;
+  font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;cursor:none;text-decoration:none;
+  box-shadow:0 0 60px rgba(108,43,217,.6),0 8px 32px rgba(0,0,0,.4);
+  animation:pulseCTA 3s ease-in-out infinite;
+}
+@keyframes pulseCTA { 0%,100%{box-shadow:0 0 60px rgba(108,43,217,.6),0 8px 32px rgba(0,0,0,.4)}50%{box-shadow:0 0 100px rgba(155,93,229,.8),0 8px 48px rgba(0,0,0,.4)} }
+.cta-micro { margin-top:20px;font-size:.78rem;color:var(--muted); }
+
+/* ─── FOOTER ─── */
+footer {
+  position:relative;z-index:2;
+  border-top:1px solid rgba(108,43,217,.15);
+  padding:48px 60px;
+  background:var(--bg);
+}
+.footer-inner { max-width:1160px;margin:0 auto; }
+.footer-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:24px; }
+.footer-logo-wrap { font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:.15em;background:linear-gradient(135deg,var(--white),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+.footer-links { display:flex;gap:28px; }
+.footer-links a { font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s; }
+.footer-links a:hover { color:var(--white); }
+.footer-disclaimer { font-size:.73rem;color:#4a4768;line-height:1.7;border-top:1px solid rgba(255,255,255,.04);padding-top:24px;max-width:900px; }
+.footer-disclaimer a { color:#6955a0;text-decoration:underline; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)} }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--p1);border-radius:2px; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px) {
+  nav { padding:16px 20px; }
+  .nav-links { display:none; }
+  .section-wrap { padding:80px 20px; }
+  .hero { padding:100px 20px 60px; }
+  .hero-inner { grid-template-columns:1fr;gap:60px; }
+  .mockup-wrap .mockup-orb,.mockup-wrap .mockup-ring,.mockup-wrap .mockup-ring2 { display:none; }
+  .problem-grid,.features-grid,.proof-grid { grid-template-columns:1fr; }
+  .how-inner { grid-template-columns:1fr;gap:60px; }
+  .how-visual { display:none; }
+  .transform-card { grid-template-columns:1fr; }
+  .transform-before { border-right:none;border-bottom:1px solid rgba(108,43,217,.15); }
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+  footer { padding:40px 20px; }
+  .transform-section { padding:0 20px 80px; }
+  .footer-top { flex-direction:column;align-items:flex-start; }
+  .stats-strip { padding:60px 20px; }
+  .cta-section { padding:100px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<canvas id="starfield"></canvas>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-logo">QUITTR</a>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener">Features</a></li>
+    <li><a href="#proof">Stories</a></li>
+    <li><a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener">Start Free</a></li>
+  </ul>
+  <a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener" class="nav-cta" style="text-decoration:none;display:inline-block;">Download Free</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">#1 Science-Based Recovery App · 500K+ Men</div>
+      <h1 class="hero-title">
+        Reclaim Your<br>
+        <span class="gradient-text">Mind. Reclaim</span><br>
+        Your Life.
+      </h1>
+      <p class="hero-body">Pornography rewires your brain against you. QUITTR uses cutting-edge neuroscience and cognitive behavioral therapy to help you break free — permanently.</p>
+      <div class="hero-ctas">
+        <a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener" class="btn-glow">
+          <span>▶</span> Start Free Today
+        </a>
+        <a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener" class="btn-ghost2">See How It Works →</a>
+      </div>
+      <div class="hero-trust">
+        <div class="hero-avatars">
+          <div class="av av1">MR</div>
+          <div class="av av2">JL</div>
+          <div class="av av3">DK</div>
+          <div class="av av4">SA</div>
+        </div>
+        <div class="hero-trust-text">
+          <div class="stars">★★★★★</div>
+          <strong>500,000+</strong> men already transforming
+        </div>
+      </div>
+    </div>
+    <div class="mockup-wrap">
+      <div class="mockup-orb"></div>
+      <div class="mockup-ring"></div>
+      <div class="mockup-ring2"></div>
+      <div class="phone-device">
+        <div class="phone-inner">
+          <div class="phone-notch"></div>
+          <div class="phone-header">
+            <div class="phone-logo">QUITTR</div>
+            <div class="phone-streak-num">47</div>
+            <div class="phone-streak-label">Day Streak 🔥</div>
+          </div>
+          <div class="phone-prog">
+            <div class="phone-prog-row"><span>Brain Recovery</span><span style="color:var(--p3)">82%</span></div>
+            <div class="phone-prog-bar"><div class="phone-prog-fill" style="width:82%"></div></div>
+            <div class="phone-prog-row"><span>Focus Score</span><span style="color:var(--p3)">91%</span></div>
+            <div class="phone-prog-bar"><div class="phone-prog-fill" style="width:91%"></div></div>
+            <div class="phone-prog-row"><span>Confidence</span><span style="color:var(--p3)">76%</span></div>
+            <div class="phone-prog-bar"><div class="phone-prog-fill" style="width:76%"></div></div>
+          </div>
+          <div class="phone-badge-row">
+            <div class="phone-chip">
+              <div class="phone-chip-val">12</div>
+              <div class="phone-chip-lbl">Milestones</div>
+            </div>
+            <div class="phone-chip">
+              <div class="phone-chip-val">4.8</div>
+              <div class="phone-chip-lbl">Avg Score</div>
+            </div>
+          </div>
+          <div class="phone-action">🧠 Daily Check-In Complete</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── STATS ─── -->
+<div class="stats-strip">
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-val">500K+</div><div class="stat-lbl">Active Users</div></div>
+    <div class="stat-item"><div class="stat-val">83%</div><div class="stat-lbl">90-Day Success Rate</div></div>
+    <div class="stat-item"><div class="stat-val">4.8★</div><div class="stat-lbl">App Store Rating</div></div>
+    <div class="stat-item"><div class="stat-val">#1</div><div class="stat-lbl">Science-Based App</div></div>
+  </div>
+</div>
+
+<!-- ─── PROBLEM ─── -->
+<section class="section-wrap problem-section" id="problem">
+  <div class="container">
+    <div class="tag"><span class="tag-dot"></span> The Hidden Cost</div>
+    <h2 style="font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;margin-bottom:16px;max-width:640px;">
+      What Addiction Is<br><span class="gradient-text">Silently Doing To You</span>
+    </h2>
+    <p style="color:var(--muted);font-size:1rem;max-width:540px;line-height:1.7;">Pornography addiction isn't a moral failure. It's a neurological one — and it's destroying your potential from the inside out.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="prob-icon">🧠</div>
+        <div class="prob-title">Dopamine Dysregulation</div>
+        <p class="prob-text">Chronic exposure floods the brain with supranormal dopamine hits, desensitizing reward circuits and making real life feel grey and hollow.</p>
+        <span class="prob-stat">Affects prefrontal cortex function</span>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">😶‍🌫️</div>
+        <div class="prob-title">Brain Fog & Cognitive Decline</div>
+        <p class="prob-text">Users report significant decline in focus, working memory, and decision-making — all driven by neurological changes from compulsive use.</p>
+        <span class="prob-stat">Up to 40% focus reduction</span>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">💔</div>
+        <div class="prob-title">Broken Relationships</div>
+        <p class="prob-text">Intimacy disorders, emotional disconnection, and unrealistic expectations silently erode bonds with partners and loved ones.</p>
+        <span class="prob-stat">56% report relationship damage</span>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">📉</div>
+        <div class="prob-title">Crushed Motivation</div>
+        <p class="prob-text">When the brain's reward system is hijacked, goals, ambitions, and drive evaporate. You feel stuck while the world moves forward.</p>
+        <span class="prob-stat">Chronic low motivation cycle</span>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">😶</div>
+        <div class="prob-title">Social Withdrawal</div>
+        <p class="prob-text">Shame-driven isolation compounds the addiction cycle — pulling men away from friends, community, and authentic connection.</p>
+        <span class="prob-stat">3x higher social anxiety rates</span>
+      </div>
+      <div class="problem-card">
+        <div class="prob-icon">🔁</div>
+        <div class="prob-title">The Shame-Relapse Loop</div>
+        <p class="prob-text">Traditional willpower approaches fail because they ignore the neurochemical cycle driving behavior. Shame makes it worse, not better.</p>
+        <span class="prob-stat">92% fail without structure</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ─── -->
+<section class="section-wrap features-section" id="features">
+  <div class="container">
+    <div class="tag"><span class="tag-dot"></span> The QUITTR System</div>
+    <h2 style="font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;margin-bottom:16px;max-width:640px;">
+      Science-Based Tools<br><span class="gradient-text">Built to Actually Work</span>
+    </h2>
+    <p style="color:var(--muted);font-size:1rem;max-width:540px;line-height:1.7;margin-bottom:64px;">Every feature in QUITTR is grounded in peer-reviewed neuroscience — not motivational fluff.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">🔥</div>
+        <div class="feat-title">Streak Architecture</div>
+        <p class="feat-desc">A precision-engineered tracker that leverages commitment psychology and milestone reward systems to keep you accountable day by day.</p>
+        <div class="feat-tag">→ Behavioral Science</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">🌊</div>
+        <div class="feat-title">Urge Surfing Engine</div>
+        <p class="feat-desc">Mindfulness-based urge surfing protocols, validated in clinical addiction research, teach you to ride cravings without acting on them.</p>
+        <div class="feat-tag">→ Mindfulness-Based CBT</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">🧬</div>
+        <div class="feat-title">Neuroscience Insights</div>
+        <p class="feat-desc">Daily micro-lessons explain exactly what's happening in your brain — making the recovery process visible, understandable, and motivating.</p>
+        <div class="feat-tag">→ Neuroeducation</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">🗺️</div>
+        <div class="feat-title">Trigger Mapping System</div>
+        <p class="feat-desc">Personalized identification of emotional, environmental, and behavioral triggers — the key insight most recovery attempts skip entirely.</p>
+        <div class="feat-tag">→ Trigger Analysis</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">🆘</div>
+        <div class="feat-title">Panic Button Protocol</div>
+        <p class="feat-desc">One-tap emergency access to grounding exercises, pattern-interrupt techniques, and distraction protocols for high-intensity urge moments.</p>
+        <div class="feat-tag">→ Crisis Intervention</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-card-top"></div>
+        <div class="feat-icon-wrap">👥</div>
+        <div class="feat-title">Accountability Network</div>
+        <p class="feat-desc">Invite a trusted partner or coach to receive progress updates. Research shows accountability doubles long-term sobriety success rates.</p>
+        <div class="feat-tag">→ Social Accountability</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SOCIAL PROOF ─── -->
+<section class="section-wrap proof-section" id="proof">
+  <div class="container">
+    <div class="proof-header">
+      <div class="tag" style="margin:0 auto 24px"><span class="tag-dot"></span> Real Transformations</div>
+      <h2 style="font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;margin-bottom:16px;">Men Who <span class="gradient-text">Chose Different</span></h2>
+      <p style="color:var(--muted);font-size:1rem;max-width:480px;margin:0 auto;line-height:1.7;">These are real results from real men who used QUITTR to permanently change the trajectory of their lives.</p>
+    </div>
+    <div class="proof-grid">
+      <div class="tcard">
+        <div class="tcard-badge">Verified User</div>
+        <div class="quote-mark">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p class="tcard-text">I've battled this for 11 years. Tried everything — cold showers, accountability groups, willpower. QUITTR's trigger mapping was the first thing that made me understand WHY I kept relapsing. Day 183 and genuinely changed.</p>
+        <div class="tcard-author">
+          <div class="tcard-av av1">MR</div>
+          <div>
+            <div class="tcard-name">Marcus R., 29</div>
+            <div class="tcard-streak">🔥 183-day streak · Engineer, Chicago</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-badge">Verified User</div>
+        <div class="quote-mark">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p class="tcard-text">The panic button saved me on day 12 when I was about to relapse at 2am. I'm at day 94 now. My relationship with my girlfriend is better than it's ever been. The brain fog is completely gone. I feel alive again.</p>
+        <div class="tcard-author">
+          <div class="tcard-av av2">JL</div>
+          <div>
+            <div class="tcard-name">James L., 34</div>
+            <div class="tcard-streak">🔥 94-day streak · Entrepreneur, Austin</div>
+          </div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-badge">Verified User</div>
+        <div class="quote-mark">"</div>
+        <div class="tcard-stars">★★★★★</div>
+        <p class="tcard-text">Finally an app that treats you like an intelligent adult. The neuroscience explanations made me understand what was actually happening in my brain. That knowledge alone shifted everything. 217 days. New man.</p>
+        <div class="tcard-author">
+          <div class="tcard-av av3">DK</div>
+          <div>
+            <div class="tcard-name">Daniel K., 26</div>
+            <div class="tcard-streak">🔥 217-day streak · Graduate Student, NYC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="section-wrap how-section">
+  <div class="container">
+    <div class="tag"><span class="tag-dot"></span> The Process</div>
+    <h2 style="font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;margin-bottom:60px;max-width:580px;">
+      Three Steps to<br><span class="gradient-text">Permanent Freedom</span>
+    </h2>
+    <div class="how-inner">
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-step-line"></div>
+          <div class="how-num">01</div>
+          <div class="how-step-body">
+            <h3>Understand Your Brain</h3>
+            <p>Complete a personalized assessment that maps your unique addiction patterns, emotional triggers, and neural habits. Knowledge is the foundation of recovery.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-step-line"></div>
+          <div class="how-num">02</div>
+          <div class="how-step-body">
+            <h3>Build Daily Systems</h3>
+            <p>Use streak tracking, daily check-ins, and urge surfing tools to replace destructive patterns with science-backed behavioral alternatives — one day at a time.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-step-line"></div>
+          <div class="how-num">03</div>
+          <div class="how-step-body">
+            <h3>Watch Your Brain Heal</h3>
+            <p>Track measurable improvements in focus, energy, confidence, and relationships as your dopamine system rebalances. The data makes recovery real and visible.</p>
+          </div>
+        </div>
+      </div>
+      <div class="how-visual">
+        <div class="how-orb">
+          <div class="how-orb-inner">
+            <div class="how-orb-num">90</div>
+            <div class="how-orb-label">Days to Freedom</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TRANSFORMATION ─── -->
+<div class="transform-section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="tag" style="margin:0 auto 20px"><span class="tag-dot"></span> The Transformation</div>
+      <h2 style="font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.02em;">
+        Two Versions of You.<br><span class="gradient-text">You Choose Which Wins.</span>
+      </h2>
+    </div>
+    <div class="transform-card">
+      <div class="transform-before">
+        <span class="tf-label tf-label-b">Before QUITTR</span>
+        <h3 class="tf-heading tf-heading-b">Trapped in the Loop</h3>
+        <ul class="tf-list tf-list-b">
+          <li>Constant brain fog and inability to focus</li>
+          <li>Low energy, zero motivation, no drive</li>
+          <li>Emotional numbness and disconnection</li>
+          <li>Deteriorating relationships and social anxiety</li>
+          <li>Shame spiral that makes everything worse</li>
+          <li>Failed attempts and crippled self-belief</li>
+          <li>Wasted hours, wasted potential, wasted years</li>
+        </ul>
+      </div>
+      <div class="transform-after">
+        <span class="tf-label tf-label-a">After QUITTR</span>
+        <h3 class="tf-heading tf-heading-a">Living at Full Power</h3>
+        <ul class="tf-list tf-list-a">
+          <li>Crystal-clear focus and cognitive sharpness</li>
+          <li>Surging energy, ambition, and creative drive</li>
+          <li>Deep emotional presence and real connection</li>
+          <li>Stronger relationships and natural confidence</li>
+          <li>Replaced shame with pride and self-respect</li>
+          <li>Unbroken streaks and unstoppable momentum</li>
+          <li>Hours reclaimed, goals crushed, life rebuilt</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FINAL CTA ─── -->
+<section class="cta-section" id="pricing">
+  <div class="cta-bg"></div>
+  <div class="cta-rings">
+    <div class="cta-ring"></div>
+    <div class="cta-ring"></div>
+    <div class="cta-ring"></div>
+    <div class="cta-ring"></div>
+  </div>
+  <div class="cta-inner">
+    <div class="tag" style="margin:0 auto 24px"><span class="tag-dot"></span> Start Your Journey</div>
+    <h2 class="cta-title">
+      Your Best Life<br>
+      <span class="gradient-text">Starts Right Now.</span>
+    </h2>
+    <p class="cta-sub">Every day you wait, your brain reinforces the pattern. The best time to start was yesterday. The second best time is this exact moment.</p>
+    <a href="https://linkthem.net/aff_c?offer_id=3082&aff_id=158635" target="_blank" rel="noopener" class="btn-pulse">
+      ▶ Download QUITTR — It's Free
+    </a>
+    <p class="cta-micro">Free to start · Premium from $9.99/mo · Cancel anytime · 7-day free trial</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-logo-wrap">QUITTR</div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Contact</a>
+        <a href="#">Science</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <p class="footer-disclaimer">
+      <strong style="color:#6955a0">Affiliate Disclosure:</strong> This page may contain affiliate links. If you click and purchase, we may receive a commission at no additional cost to you. This does not influence our recommendations — we only promote products we genuinely believe in. · <strong style="color:#6955a0">Disclaimer:</strong> QUITTR is a wellness and habit-change application. It is not a medical device and does not constitute medical or psychiatric advice. If you are experiencing severe addiction, compulsive behaviors, or mental health challenges, please consult a qualified healthcare professional. Results are individual and not guaranteed. The statistics and testimonials presented are representative of typical user outcomes and may not reflect your personal experience. · © 2026 QUITTR Inc. All rights reserved. Apple, App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.
+    </p>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR
+const cur = document.getElementById('cur'), cur2 = document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*.13;ry+=(my-ry)*.13;
+  cur2.style.left=rx+'px';cur2.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';cur2.style.width='56px';cur2.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';cur2.style.width='40px';cur2.style.height='40px';});
+});
+
+// ── STARFIELD
+const canvas=document.getElementById('starfield');
+const ctx=canvas.getContext('2d');
+let W,H,stars=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+function mkStars(){stars=[];for(let i=0;i<220;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,o:Math.random()*.7+.1,s:Math.random()*.4+.1,ph:Math.random()*Math.PI*2});}
+mkStars();
+let t=0;
+(function draw(){
+  ctx.clearRect(0,0,W,H);
+  t+=.008;
+  stars.forEach(s=>{
+    const a=s.o*(0.5+0.5*Math.sin(t*s.s+s.ph));
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(192,132,252,${a})`;ctx.fill();
+  });
+  // Shooting stars occasionally
+  if(Math.random()<.004){
+    const sx=Math.random()*W,sy=Math.random()*(H*.5);
+    const len=80+Math.random()*120;
+    const grd=ctx.createLinearGradient(sx,sy,sx+len,sy+len*.3);
+    grd.addColorStop(0,'rgba(192,132,252,0)');
+    grd.addColorStop(.5,'rgba(192,132,252,0.6)');
+    grd.addColorStop(1,'rgba(192,132,252,0)');
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+len,sy+len*.3);
+    ctx.strokeStyle=grd;ctx.lineWidth=1.2;ctx.stroke();
+  }
+  requestAnimationFrame(draw);
+})();
+
+// ── SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      const delay=e.target.dataset.delay||0;
+      setTimeout(()=>e.target.classList.add('vis'),+delay);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.problem-card').forEach((el,i)=>{el.dataset.delay=i*80;obs.observe(el);});
+document.querySelectorAll('.feat-card').forEach((el,i)=>{el.dataset.delay=i*80;obs.observe(el);});
+document.querySelectorAll('.tcard').forEach((el,i)=>{el.dataset.delay=i*100;obs.observe(el);});
+document.querySelectorAll('.how-step').forEach((el,i)=>{el.dataset.delay=i*150;obs.observe(el);});
+
+// ── COUNTER ANIMATION
+function animateCounter(el,target,suffix=''){
+  let start=0,duration=2000,startTime=null;
+  function step(ts){
+    if(!startTime)startTime=ts;
+    const p=Math.min((ts-startTime)/duration,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(ease*target)+(p<1?'':suffix);
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target+suffix;
+  }
+  requestAnimationFrame(step);
+}
+const statsObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.stat-val').forEach(el=>{
+        const txt=el.textContent;
+        if(txt.includes('500'))animateCounter(el,500,'K+');
+        else if(txt.includes('83'))animateCounter(el,83,'%');
+        else if(txt.includes('4.8'))el.textContent='4.8★';
+        else if(txt.includes('#1'))el.textContent='#1';
+      });
+      statsObs.disconnect();
+    }
+  });
+},{threshold:.3});
+const ss=document.querySelector('.stats-strip');
+if(ss)statsObs.observe(ss);
+
+// ── SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}
+  });
+});
+
+// ── NAV SCROLL EFFECT
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('nav');
+  nav.style.background=window.scrollY>60?'rgba(10,10,15,0.97)':'linear-gradient(to bottom,rgba(10,10,15,0.95),transparent)';
+});
+</script>
+</body>
+</html>
